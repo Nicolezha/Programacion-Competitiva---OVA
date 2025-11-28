@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OVA - Programación Competitiva</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        .container {
+            display: flex;
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            min-height: 100vh;
+            box-shadow: 0 0 40px rgba(0,0,0,0.2);
+        }
+
+        /* Menú lateral */
+        .sidebar {
+            width: 280px;
+            background: linear-gradient(180deg, #2c3e50 0%, #34495e 100%);
+            color: white;
+            padding: 20px;
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            overflow-y: auto;
+            transition: transform 0.3s ease;
+        }
+
+        .sidebar h2 {
+            font-size: 1.4em;
+            margin-bottom: 20px;
+            color: #3498db;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 10px;
+        }
+
+        .menu-item {
+            margin-bottom: 15px;
+        }
+
+        .menu-link {
+            display: block;
+            padding: 10px 15px;
+            color: #ecf0f1;
+            text-decoration: none;
+            border-radius: 5px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        .menu-link:hover, .menu-link.active {
+            background: #3498db;
+            transform: translateX(5px);
+        }
+
+        .submenu {
+            margin-left: 15px;
+            margin-top: 8px;
+        }
+
+        .submenu .menu-link {
+            font-size: 0.9em;
+            padding: 8px 12px;
+            color: #bdc3c7;
+        }
+
+        .menu-toggle {
+            display: none;
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 1000;
+            background: #2c3e50;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1.2em;
+        }
+
+        /* Contenido principal */
+        .content {
+            flex: 1;
+            padding: 40px;
+            overflow-y: auto;
+        }
+
+        .section {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h1 {
+            color: #2c3e50;
+            font-size: 2.5em;
+            margin-bottom: 20px;
+            border-bottom: 3px solid #3498db;
+            padding-bottom: 10px;
+        }
+
+        h2 {
+            color: #34495e;
+            font-size: 2em;
+            margin-top: 30px;
+            margin-bottom: 15px;
+        }
+
+        h3 {
+            color: #555;
+            font-size: 1.5em;
+            margin-top: 25px;
+            margin-bottom: 12px;
+        }
+
+        p {
+            margin-bottom: 15px;
+            text-align: justify;
+        }
+
+        .topic-image {
+            width: 100%;
+            max-width: 800px;
+            height: 300px;
+            object-fit: cover;
+            border-radius: 10px;
+            margin: 20px 0;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .license-box {
+            background: #ecf0f1;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            border-left: 5px solid #3498db;
+        }
+
+        /* Cuestionario */
+        .quiz {
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+
+        .question {
+            background: white;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .question h4 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+        }
+
+        .option {
+            display: block;
+            padding: 10px;
+            margin: 8px 0;
+            background: #ecf0f1;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .option:hover {
+            background: #3498db;
+            color: white;
+            transform: translateX(5px);
+        }
+
+        .option input[type="radio"] {
+            margin-right: 10px;
+        }
+
+        .submit-btn {
+            background: #3498db;
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1.1em;
+            transition: all 0.3s ease;
+            margin-top: 20px;
+        }
+
+        .submit-btn:hover {
+            background: #2980b9;
+            transform: scale(1.05);
+        }
+
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 5px;
+            display: none;
+        }
+
+        .result.show {
+            display: block;
+        }
+
+        .result.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .result.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                height: auto;
+                position: fixed;
+                transform: translateX(-100%);
+                z-index: 999;
+            }
+
+            .sidebar.open {
+                transform: translateX(0);
+            }
+
+            .menu-toggle {
+                display: block;
+            }
+
+            .content {
+                padding: 80px 20px 20px 20px;
+            }
+
+            h1 {
+                font-size: 1.8em;
+            }
+
+            h2 {
+                font-size: 1.5em;
+            }
+
+            .topic-image {
+                height: 200px;
+            }
+        }
+
+        @media (min-width: 769px) and (max-width: 1024px) {
+            .sidebar {
+                width: 240px;
+            }
+
+            .content {
+                padding: 30px;
+            }
+        }
+
+        /* Accesibilidad */
+        .skip-link {
+            position: absolute;
+            top: -40px;
+            left: 0;
+            background: #3498db;
+            color: white;
+            padding: 8px;
+            text-decoration: none;
+            z-index: 100;
+        }
+
+        .skip-link:focus {
+            top: 0;
+        }
+
+        :focus {
+            outline: 3px solid #3498db;
+            outline-offset: 2px;
+        }
+    </style>
+</head>
+<body>
+    <a href="#main-content" class="skip-link" aria-label="Saltar al contenido principal">Saltar al contenido</a>
+    
+    <button class="menu-toggle" onclick="toggleMenu()" aria-label="Abrir menú de navegación">☰ Menú</button>
+
+    <div class="container">
+        <nav class="sidebar" role="navigation" aria-label="Menú principal">
+            <h2>Contenidos</h2>
+            <div class="menu-item">
+                <a class="menu-link active" onclick="showSection('presentacion')" tabindex="0" role="button" aria-label="Ir a presentación">
+                    Presentación
+                </a>
+            </div>
+            <div class="menu-item">
+                <a class="menu-link" onclick="showSection('tema1-1')" tabindex="0" role="button" aria-label="Ir a introducción a programación competitiva">
+                    1.1 Introducción a Programación Competitiva
+                </a>
+                <div class="submenu">
+                    <a class="menu-link" onclick="showSection('tema1-1')" tabindex="0" role="button">1.1.1 ¿Qué es?</a>
+                    <a class="menu-link" onclick="showSection('tema1-1')" tabindex="0" role="button">1.1.2 Plataformas populares</a>
+                </div>
+            </div>
+            <div class="menu-item">
+                <a class="menu-link" onclick="showSection('tema1-2')" tabindex="0" role="button" aria-label="Ir a estructuras de datos fundamentales">
+                    1.2 Estructuras de Datos Fundamentales
+                </a>
+                <div class="submenu">
+                    <a class="menu-link" onclick="showSection('tema1-2')" tabindex="0" role="button">1.2.1 Arrays y listas</a>
+                    <a class="menu-link" onclick="showSection('tema1-2')" tabindex="0" role="button">1.2.2 Pilas y colas</a>
+                    <a class="menu-link" onclick="showSection('tema1-2')" tabindex="0" role="button">1.2.3 Árboles y grafos</a>
+                </div>
+            </div>
+            <div class="menu-item">
+                <a class="menu-link" onclick="showSection('tema1-3')" tabindex="0" role="button" aria-label="Ir a algoritmos de búsqueda y ordenamiento">
+                    1.3 Algoritmos de Búsqueda y Ordenamiento
+                </a>
+                <div class="submenu">
+                    <a class="menu-link" onclick="showSection('tema1-3')" tabindex="0" role="button">1.3.1 Búsqueda binaria</a>
+                    <a class="menu-link" onclick="showSection('tema1-3')" tabindex="0" role="button">1.3.2 Ordenamiento eficiente</a>
+                </div>
+            </div>
+            <div class="menu-item">
+                <a class="menu-link" onclick="showSection('tema1-4')" tabindex="0" role="button" aria-label="Ir a técnicas avanzadas">
+                    1.4 Técnicas Avanzadas
+                </a>
+                <div class="submenu">
+                    <a class="menu-link" onclick="showSection('tema1-4')" tabindex="0" role="button">1.4.1 Programación dinámica</a>
+                    <a class="menu-link" onclick="showSection('tema1-4')" tabindex="0" role="button">1.4.2 Algoritmos voraces</a>
+                    <a class="menu-link" onclick="showSection('tema1-4')" tabindex="0" role="button">1.4.3 Backtracking</a>
+                </div>
+            </div>
+            <div class="menu-item">
+                <a class="menu-link" onclick="showSection('tema1-5')" tabindex="0" role="button" aria-label="Ir a estrategias para competencias">
+                    1.5 Estrategias para Competencias
+                </a>
+                <div class="submenu">
+                    <a class="menu-link" onclick="showSection('tema1-5')" tabindex="0" role="button">1.5.1 Gestión del tiempo</a>
+                    <a class="menu-link" onclick="showSection('tema1-5')" tabindex="0" role="button">1.5.2 Debugging efectivo</a>
+                </div>
+            </div>
+            <div class="menu-item">
+                <a class="menu-link" onclick="showSection('actividades')" tabindex="0" role="button" aria-label="Ir a actividades de aprendizaje">
+                    Actividades de Aprendizaje
+                </a>
+            </div>
+        </nav>
+
+        <main class="content" id="main-content" role="main">
+            <!-- Presentación -->
+            <section id="presentacion" class="section active">
+                <h1>Bienvenido al OVA de Programación Competitiva</h1>
+                <img src="https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=800&h=300&fit=crop" alt="Persona programando en computadora" class="topic-image">
+                
+                <h2>Presentación del Recurso</h2>
+                <p>Este recurso educativo te muestra cómo utilizar un prompt efectivo para comprender y dominar los conceptos fundamentales de la programación competitiva. Fue creado por <strong>Zharick Hernández, Angie Ortiz y Daniela García</strong> bajo la metodología QCHE del Dr. Raúl E. Rodríguez Ibáñez.</p>
+
+                <h3>¿Qué es la Metodología QCHE?</h3>
+                <p>QCHE es un enfoque pedagógico estructurado que facilita el aprendizaje efectivo a través de cuatro fases:</p>
+                <ul style="margin-left: 30px; margin-bottom: 20px;">
+                    <li><strong>¿Qué voy a hacer?</strong> - Identificación clara de objetivos de aprendizaje</li>
+                    <li><strong>¿Cómo lo voy a hacer?</strong> - Planificación de estrategias y recursos</li>
+                    <li><strong>Hacer</strong> - Ejecución práctica del aprendizaje</li>
+                    <li><strong>Evaluar</strong> - Reflexión y valoración de lo aprendido</li>
+                </ul>
+
+                <div class="license-box">
+                    <h3>Licenciamiento Creative Commons</h3>
+                    <p>Este Objeto Virtual de Aprendizaje (OVA) se distribuye bajo licencia Creative Commons, lo que significa que puedes:</p>
+                    <ul style="margin-left: 30px;">
+                        <li>Compartir y copiar el material en cualquier medio o formato</li>
+                        <li>Adaptar, transformar y crear a partir del material</li>
+                        <li>Usar el recurso con fines educativos y de aprendizaje</li>
+                    </ul>
+                    <p style="margin-top: 15px;"><em>Siempre que se respete la atribución a los autores originales.</em></p>
+                </div>
+
+                <h3>¿A quién está dirigido?</h3>
+                <p>Este OVA está diseñado para un público diverso que incluye estudiantes, profesores, investigadores, empresarios y entusiastas de la programación entre 16 y 85 años. No importa si eres principiante o tienes experiencia previa, encontrarás contenido valioso adaptado a diferentes niveles de conocimiento.</p>
+            </section>
+
+            <!-- Tema 1.1 -->
+            <section id="tema1-1" class="section">
+                <h1>1.1 Introducción a Programación Competitiva</h1>
+                <img src="https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=800&h=300&fit=crop" alt="Código de programación en pantalla" class="topic-image">
+
+                <h3>1.1.1 ¿Qué es la Programación Competitiva?</h3>
+                <p>La programación competitiva es un deporte mental en el que los participantes resuelven problemas algorítmicos bien definidos en un tiempo limitado. Es como un maratón para la mente, donde la velocidad y la eficiencia son fundamentales.</p>
+                
+                <p>En estas competencias, te enfrentas a desafíos que requieren:</p>
+                <ul style="margin-left: 30px; margin-bottom: 20px;">
+                    <li>Pensamiento lógico y analítico para entender el problema</li>
+                    <li>Conocimiento de estructuras de datos y algoritmos eficientes</li>
+                    <li>Habilidad para implementar soluciones correctas rápidamente</li>
+                    <li>Capacidad para optimizar código y mejorar el rendimiento</li>
+                </ul>
+
+                <p>Los problemas típicos pueden variar desde operaciones matemáticas complejas hasta simulaciones, procesamiento de cadenas de texto, recorridos en grafos y mucho más. Lo interesante es que cada problema tiene múltiples enfoques posibles, pero solo los más eficientes pasan todas las pruebas en el tiempo permitido.</p>
+
+                <h3>1.1.2 Plataformas Populares</h3>
+                <p>Existen numerosas plataformas en línea donde puedes practicar y participar en competencias de programación. Aquí te presentamos las más reconocidas:</p>
+
+                <p><strong>Codeforces:</strong> Una de las plataformas más populares a nivel mundial. Organiza concursos regulares (llamados "rounds") varias veces por semana con diferentes niveles de dificultad. Tiene un sistema de ranking que te permite medir tu progreso y compararte con programadores de todo el mundo.</p>
+
+                <p><strong>LeetCode:</strong> Muy utilizada para preparación de entrevistas técnicas en empresas tecnológicas. Ofrece miles de problemas organizados por temas, dificultad y empresas específicas. Es perfecta si buscas mejorar tus habilidades para conseguir trabajo en el área tech.</p>
+
+                <p><strong>HackerRank:</strong> Plataforma versátil que incluye tanto desafíos algorítmicos como ejercicios específicos de lenguajes de programación, bases de datos y más. Muchas empresas la utilizan para sus procesos de selección.</p>
+
+                <p><strong>AtCoder:</strong> Plataforma japonesa que ha ganado mucha popularidad internacional. Sus problemas son conocidos por ser creativos y bien diseñados, con concursos semanales regulares.</p>
+
+                <p><strong>TopCoder:</strong> Una de las pioneras en programación competitiva. Además de concursos algorítmicos, ofrece desafíos de desarrollo y maratones de programación con premios en efectivo.</p>
+            </section>
+
+            <!-- Tema 1.2 -->
+            <section id="tema1-2" class="section">
+                <h1>1.2 Estructuras de Datos Fundamentales</h1>
+                <img src="https://images.unsplash.com/photo-1558494949-ef010cbdcc31?w=800&h=300&fit=crop" alt="Diagrama de estructuras de datos" class="topic-image">
+
+                <h3>1.2.1 Arrays y Listas</h3>
+                <p>Los arrays (o arreglos) son las estructuras de datos más básicas y fundamentales en programación. Imagínalos como una fila de cajas numeradas donde puedes guardar información. Cada caja tiene una posición específica (índice) que te permite acceder rápidamente a su contenido.</p>
+
+                <p>En programación competitiva, los arrays son esenciales porque permiten acceso directo en tiempo constante O(1) a cualquier elemento si conoces su posición. Son perfectos para almacenar secuencias de datos donde necesitas acceso rápido.</p>
+
+                <p>Las listas enlazadas, por otro lado, son como una cadena donde cada elemento conoce la ubicación del siguiente. Aunque el acceso es más lento O(n), son excelentes para insertar o eliminar elementos en cualquier posición sin reorganizar toda la estructura.</p>
+
+                <h3>1.2.2 Pilas y Colas</h3>
+                <p>Las <strong>pilas (stacks)</strong> funcionan como una torre de platos: el último que pones es el primero que sacas (LIFO - Last In, First Out). Son perfectas para problemas que requieren retroceder pasos o evaluar expresiones matemáticas.</p>
+
+                <p>Las <strong>colas (queues)</strong> operan como una fila en el supermercado: el primero en llegar es el primero en ser atendido (FIFO - First In, First Out). Se usan frecuentemente en algoritmos de búsqueda en amplitud y simulaciones de procesos secuenciales.</p>
+
+                <h3>1.2.3 Árboles y Grafos</h3>
+                <p>Los <strong>árboles</strong> son estructuras jerárquicas que se ramifican como un árbol familiar. Tienen un nodo raíz del cual salen ramas hacia otros nodos. Son fundamentales para representar jerarquías, sistemas de archivos y para algoritmos de búsqueda eficiente.</p>
+
+                <p>Un tipo especial de árbol es el árbol binario de búsqueda, donde cada nodo tiene como máximo dos hijos y mantiene un orden específico que permite búsquedas muy rápidas.</p>
+
+                <p>Los <strong>grafos</strong> son estructuras más generales que representan relaciones entre elementos. Piensa en un mapa de ciudades conectadas por carreteras, o una red social donde las personas están conectadas. Los grafos pueden ser dirigidos (las conexiones tienen dirección) o no dirigidos, y son la base de muchos algoritmos importantes en programación competitiva.</p>
+            </section>
+
+            <!-- Tema 1.3 -->
+            <section id="tema1-3" class="section">
+                <h1>1.3 Algoritmos de Búsqueda y Ordenamiento</h1>
+                <img src="https://images.unsplash.com/photo-1516116216624-53e697fedbea?w=800&h=300&fit=crop" alt="Algoritmos visualizados" class="topic-image">
+
+                <h3>1.3.1 Búsqueda Binaria</h3>
+                <p>La búsqueda binaria es uno de los algoritmos más elegantes y eficientes en programación. Imagina que buscas una palabra en un diccionario: no empiezas desde la primera página, sino que abres por la mitad y decides si la palabra está antes o después. Luego repites el proceso con la mitad correspondiente.</p>
+
+                <p>Este algoritmo funciona exclusivamente con datos ordenados y reduce el espacio de búsqueda a la mitad en cada paso. Mientras una búsqueda lineal puede requerir revisar todos los elementos (complejidad O(n)), la búsqueda binaria solo necesita log₂(n) comparaciones.</p>
+
+                <p>Por ejemplo, en una lista de 1,000,000 de elementos, una búsqueda lineal podría necesitar hasta un millón de comparaciones, mientras que la búsqueda binaria necesita como máximo 20. ¡Una diferencia enorme!</p>
+
+                <h3>1.3.2 Ordenamiento Eficiente</h3>
+                <p>El ordenamiento es una operación fundamental en programación competitiva. Existen varios algoritmos de ordenamiento, cada uno con sus ventajas:</p>
+
+                <p><strong>QuickSort:</strong> Utiliza la estrategia de "divide y vencerás". Selecciona un elemento como pivote y reorganiza el array de forma que los elementos menores queden a la izquierda y los mayores a la derecha. Luego ordena recursivamente cada parte. En promedio es muy rápido O(n log n), aunque en el peor caso puede ser O(n²).</p>
+
+                <p><strong>MergeSort:</strong> También usa divide y vencerás pero de forma diferente. Divide el array en mitades hasta tener elementos individuales, luego los combina ordenadamente. Siempre tiene complejidad O(n log n) y es muy estable, pero requiere memoria adicional.</p>
+
+                <p><strong>HeapSort:</strong> Construye una estructura de datos especial llamada heap que mantiene el elemento máximo (o mínimo) siempre accesible. Es eficiente O(n log n) y no requiere memoria extra, aunque en la práctica suele ser más lento que QuickSort.</p>
+
+                <p>En competencias, generalmente usamos las funciones de ordenamiento integradas en los lenguajes (como sort() en C++ o Python), que están altamente optimizadas. Sin embargo, entender cómo funcionan estos algoritmos te ayuda a resolver problemas más complejos.</p>
+            </section>
+
+            <!-- Tema 1.4 -->
+            <section id="tema1-4" class="section">
+                <h1>1.4 Técnicas Avanzadas</h1>
+                <img src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=800&h=300&fit=crop" alt="Gráficos de algoritmos complejos" class="topic-image">
+
+                <h3>1.4.1 Programación Dinámica</h3>
+                <p>La programación dinámica es una técnica poderosa que resuelve problemas complejos dividiéndolos en subproblemas más simples y almacenando sus resultados para evitar cálculos repetidos. Es como tomar notas mientras estudias para no tener que reaprender todo desde cero.</p>
+
+                <p>El principio clave es la "memorización": si ya resolviste un subproblema, guardas su resultado en una tabla. Cuando lo necesites nuevamente, simplemente lo consultas en lugar de recalcularlo.</p>
+
+                <p>Un ejemplo clásico es calcular números de Fibonacci. Sin programación dinámica, calcular el fibonacci de 40 podría requerir millones de operaciones repetidas. Con memorización, lo reduces a solo 40 cálculos únicos.</p>
+
+                <p>Otros problemas típicos incluyen: encontrar la subsecuencia común más larga entre dos cadenas, calcular el camino más corto con ciertas restricciones, o resolver el problema de la mochila (seleccionar objetos con peso y valor para maximizar el valor total sin exceder un peso límite).</p>
+
+                <h3>1.4.2 Algoritmos Voraces (Greedy)</h3>
+                <p>Los algoritmos voraces toman decisiones localmente óptimas en cada paso, esperando llegar a una solución globalmente óptima. Es como elegir siempre la mejor opción disponible en el momento, sin preocuparte por el futuro.</p>
+
+                <p>Esta estrategia no siempre funciona, pero cuando lo hace, suele ser muy eficiente. Un ejemplo clásico es el problema del cambio de monedas: si quieres dar 87 centavos usando la menor cantidad de monedas, un algoritmo voraz toma primero la moneda más grande posible (50), luego otra (25), luego más pequeñas (10, 1, 1).</p>
+
+                <p>Otros problemas donde funciona bien incluyen: la compresión de Huffman, encontrar el árbol de expansión mínima en un grafo (algoritmos de Kruskal o Prim), o programar tareas para maximizar el número completado antes de sus fechas límite.</p>
+
+                <h3>1.4.3 Backtracking</h3>
+                <p>Backtracking es como explorar un laberinto: avanzas por un camino, y si llegas a un callejón sin salida, retrocedes (backtrack) y pruebas otro camino. Es una búsqueda exhaustiva inteligente que descarta ramas completas del espacio de soluciones cuando detecta que no pueden llevar a una solución válida.</p>
+
+                <p>Esta técnica es perfecta para problemas de satisfacción de restricciones. Por ejemplo, resolver un Sudoku: colocas un número en una celda, verificas si cumple las reglas, y continúas. Si encuentras una contradicción, retrocedes y pruebas otro número.</p>
+
+                <p>Otros problemas clásicos incluyen: el problema de las N reinas (colocar N reinas en un tablero de ajedrez sin que se ataquen), generar todas las permutaciones o combinaciones de un conjunto, o resolver el problema del coloreado de grafos.</p>
+            </section>
+
+            <!-- Tema 1.5 -->
+            <section id="tema1-5" class="section">
+                <h1>1.5 Estrategias para Competencias</h1>
+                <img src="https://images.unsplash.com/photo-1484480974693-6ca0a78fb36b?w=800&h=300&fit=crop" alt="Persona concentrada programando" class="topic-image">
+
+                <h3>1.5.1 Gestión del Tiempo</h3>
+                <p>En programación competitiva, el tiempo es tu recurso más valioso. Una buena gestión del tiempo puede ser la diferencia entre resolver 3 o 5 problemas en una competencia.</p>
+
+                <p><strong>Lectura estratégica:</strong> Al inicio de la competencia, lee rápidamente todos los problemas (invierte unos 2-3 minutos por problema). Esto te da una visión general y te ayuda a identificar cuáles son más accesibles para ti.</p>
+
+                <p><strong>Priorización:</strong> Empieza con los problemas que puedes resolver con mayor confianza. Cada problema resuelto suma puntos, y resolver problemas fáciles rápido te da tiempo para los difíciles. No te quedes atascado en un problema complejo si hay otros más accesibles.</p>
+
+                <p><strong>El principio 80/20:</strong> Si llevas más de 30-40 minutos sin progresar significativamente en un problema, considera dejarlo temporalmente y pasar a otro. A veces, tu mente necesita un descanso y al volver más tarde verás el problema desde una perspectiva diferente.</p>
+
+                <p><strong>Tiempo para pruebas:</strong> Siempre deja al menos 10-15 minutos al final para revisar tu código, probar casos extremos y verificar que no haya errores tontos como índices incorrectos o límites mal definidos.</p>
+
+                <h3>1.5.2 Debugging Efectivo</h3>
+                <p>El debugging (depuración) es una habilidad crítica en programación competitiva. Un bug pequeño puede costarte puntos valiosos, por lo que debes ser eficiente encontrándolos y corrigiéndolos.</p>
+
+                <p><strong>Imprime valores intermedios:</strong> Cuando tu solución no funciona, agrega líneas que impriman los valores de variables importantes en diferentes etapas del algoritmo. Esto te ayuda a identificar exactamente dónde está el problema.</p>
+
+                <p><strong>Casos de prueba simples:</strong> Crea casos pequeños y sencillos donde puedas calcular manualmente el resultado esperado. Si tu programa falla en casos simples, el error es fundamental. Si funciona en casos simples pero falla en grandes, podría ser un problema de límites o eficiencia.</p>
+
+                <p><strong>Casos extremos:</strong> Siempre prueba los límites: arrays de tamaño 1, números negativos, ceros, valores máximos permitidos, strings vacíos. Muchos bugs aparecen en estos casos especiales.</p>
+
+                <p><strong>Revisa dos veces:</strong> Los errores más comunes son: índices que empiezan en 0 vs 1, olvidar limpiar variables entre casos de prueba, overflow de enteros (usa long long cuando sea necesario), y condiciones de comparación incorrectas (< vs <=).</p>
+
+                <p><strong>Divide y conquista:</strong> Si tienes un código largo, comenta secciones y prueba partes individuales. Identifica qué módulo está causando el problema antes de intentar arreglarlo todo.</p>
+            </section>
+
+            <!-- Actividades -->
+            <section id="actividades" class="section">
+                <h1>Actividades de Aprendizaje</h1>
+                <img src="https://images.unsplash.com/photo-1434030216411-0b793f4b4173?w=800&h=300&fit=crop" alt="Estudiante realizando ejercicios" class="topic-image">
+
+                <h2>Cuestionario: Algoritmos en Programación Competitiva</h2>
+                <p>Evalúa tu comprensión sobre los algoritmos más importantes en programación competitiva. Lee cuidadosamente cada pregunta y selecciona la respuesta correcta.</p>
+
+                <form id="quizForm" class="quiz">
+                    <div class="question">
+                        <h4>1. ¿Cuál es la complejidad temporal de la búsqueda binaria en el peor caso?</h4>
+                        <label class="option">
+                            <input type="radio" name="q1" value="a">
+                            O(n) - Lineal
+                        </label>
+                        <label class="option">
+                            <input type="radio" name="q1" value="b">
+                            O(log n) - Logarítmica
+                        </label>
+                        <label class="option">
+                            <input type="radio" name="q1" value="c">
+                            O(n²) - Cuadrática
+                        </label>
+                        <label class="option">
+                            <input type="radio" name="q1" value="d">
+                            O(n log n) - Lineal logarítmica
+                        </label>
+                    </div>
+
+                    <div class="question">
+                        <h4>2. ¿Qué técnica es más apropiada para resolver el problema de calcular el n-ésimo número de Fibonacci eficientemente?</h4>
+                        <label class="option">
+                            <input type="radio" name="q2" value="a">
+                            Búsqueda binaria
+                        </label>
+                        <label class="option">
+                            <input type="radio" name="q2" value="b">
+                            Algoritmo voraz (Greedy)
+                        </label>
+                        <label class="option">
+                            <input type="radio" name="q2" value="c">
+                            Programación dinámica
+                        </label>
+                        <label class="option">
+                            <input type="radio" name="q2" value="d">
+                            Backtracking
+                        </label>
+                    </div>
+
+                    <div class="question">
+                        <h4>3. En un algoritmo voraz (Greedy), ¿cuál es el principio fundamental?</h4>
+                        <label class="option">
+                            <input type="radio" name="q3" value="a">
+                            Resolver todos los subproblemas posibles
+                        </label>
+                        <label class="option">
+                            <input type="radio" name="q3" value="b">
+                            Tomar la decisión localmente óptima en cada paso
+                        </label>
+                        <label class="option">
+                            <input type="radio" name="q3" value="c">
+                            Retroceder cuando se encuentra una solución incorrecta
+                        </label>
+                        <label class="option">
+                            <input type="radio" name="q3" value="d">
+                            Dividir el problema exactamente a la mitad
+                        </label>
+                    </div>
+
+                    <div class="question">
+                        <h4>4. ¿Qué estructura de datos sigue el principio LIFO (Last In, First Out)?</h4>
+                        <label class="option">
+                            <input type="radio" name="q4" value="a">
+                            Cola (Queue)
+                        </label>
+                        <label class="option">
+                            <input type="radio" name="q4" value="b">
+                            Pila (Stack)
+                        </label>
+                        <label class="option">
+                            <input type="radio" name="q4" value="c">
+                            Árbol binario
+                        </label>
+                        <label class="option">
+                            <input type="radio" name="q4" value="d">
+                            Lista enlazada
+                        </label>
+                    </div>
+
+                    <div class="question">
+                        <h4>5. ¿Cuál de los siguientes algoritmos de ordenamiento tiene garantizada una complejidad O(n log n) en el peor caso?</h4>
+                        <label class="option">
+                            <input type="radio" name="q5" value="a">
+                            QuickSort
+                        </label>
+                        <label class="option">
+                            <input type="radio" name="q5" value="b">
+                            Bubble Sort
+                        </label>
+                        <label class="option">
+                            <input type="radio" name="q5" value="c">
+                            MergeSort
+                        </label>
+                        <label class="option">
+                            <input type="radio" name="q5" value="d">
+                            Selection Sort
+                        </label>
+                    </div>
+
+                    <button type="button" class="submit-btn" onclick="checkQuiz()" aria-label="Enviar respuestas del cuestionario">
+                        Enviar Respuestas
+                    </button>
+
+                    <div id="result" class="result" role="alert" aria-live="polite"></div>
+                </form>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        function showSection(sectionId) {
+            // Ocultar todas las secciones
+            const sections = document.querySelectorAll('.section');
+            sections.forEach(section => {
+                section.classList.remove('active');
+            });
+
+            // Mostrar la sección seleccionada
+            const targetSection = document.getElementById(sectionId);
+            if (targetSection) {
+                targetSection.classList.add('active');
+            }
+
+            // Actualizar estado activo en el menú
+            const menuLinks = document.querySelectorAll('.menu-link');
+            menuLinks.forEach(link => {
+                link.classList.remove('active');
+            });
+            event.target.classList.add('active');
+
+            // Cerrar menú en móvil después de seleccionar
+            const sidebar = document.querySelector('.sidebar');
+            sidebar.classList.remove('open');
+
+            // Scroll al inicio del contenido
+            document.getElementById('main-content').scrollTop = 0;
+        }
+
+        function toggleMenu() {
+            const sidebar = document.querySelector('.sidebar');
+            sidebar.classList.toggle('open');
+        }
+
+        function checkQuiz() {
+            const answers = {
+                q1: 'b',
+                q2: 'c',
+                q3: 'b',
+                q4: 'b',
+                q5: 'c'
+            };
+
+            let score = 0;
+            let total = Object.keys(answers).length;
+
+            for (let question in answers) {
+                const selected = document.querySelector(`input[name="${question}"]:checked`);
+                if (selected && selected.value === answers[question]) {
+                    score++;
+                }
+            }
+
+            const resultDiv = document.getElementById('result');
+            const percentage = (score / total) * 100;
+
+            resultDiv.classList.remove('success', 'error');
+            resultDiv.classList.add('show');
+
+            if (percentage >= 60) {
+                resultDiv.classList.add('success');
+                resultDiv.innerHTML = `
+                    <strong>¡Excelente trabajo!</strong><br>
+                    Has obtenido ${score} de ${total} respuestas correctas (${percentage}%).<br>
+                    Demuestras un buen entendimiento de los algoritmos en programación competitiva.
+                `;
+            } else {
+                resultDiv.classList.add('error');
+                resultDiv.innerHTML = `
+                    <strong>Sigue practicando</strong><br>
+                    Has obtenido ${score} de ${total} respuestas correctas (${percentage}%).<br>
+                    Te recomendamos revisar los contenidos temáticos nuevamente para fortalecer tus conocimientos.
+                `;
+            }
+
+            // Scroll al resultado
+            resultDiv.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        // Soporte para navegación con teclado
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                const sidebar = document.querySelector('.sidebar');
+                sidebar.classList.remove('open');
+            }
+        });
+
+        // Cerrar menú al hacer clic fuera en móvil
+        document.addEventListener('click', function(e) {
+            const sidebar = document.querySelector('.sidebar');
+            const menuToggle = document.querySelector('.menu-toggle');
+            
+            if (window.innerWidth <= 768 && 
+                !sidebar.contains(e.target) && 
+                !menuToggle.contains(e.target) && 
+                sidebar.classList.contains('open')) {
+                sidebar.classList.remove('open');
+            }
+        });
+    </script>
+</body>
+</html>
